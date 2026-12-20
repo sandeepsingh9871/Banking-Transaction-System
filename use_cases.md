@@ -1,6 +1,6 @@
 # Banking Use Cases
 
-## UC-01 — Transfer money
+## UC-01 - Transfer money
 
 ### Actor
 
@@ -23,11 +23,11 @@ An authenticated customer transferring funds from an account they own.
 
 ### Failure scenarios
 
-- Insufficient funds or a blocked account — reject the transfer without changing balances.
-- Same key and same request — return the original result without moving money again.
-- Same key and different request — reject the conflicting request.
-- Database failure before commit — roll back all financial changes and return a safe error if possible.
-- Response lost after commit — the client retries with the same key to retrieve the original result.
+- Insufficient funds or a blocked account - reject the transfer without changing balances.
+- Same key and same request - return the original result without moving money again.
+- Same key and different request - reject the conflicting request.
+- Database failure before commit - roll back all financial changes and return a safe error if possible.
+- Response lost after commit - the client retries with the same key to retrieve the original result.
 
 ### Postconditions
 
