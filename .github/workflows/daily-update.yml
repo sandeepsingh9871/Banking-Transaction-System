@@ -1,0 +1,46 @@
+name: Daily repository update
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Generate sequenced update
+        run: |
+          if [ -f daily-update.txt ]; then
+            sequence=$(sed -n 's/^Sequence: //p' daily-update.txt | head -n 1)
+          fi
+
+          if ! [[ "$sequence" =~ ^[0-9]+$ ]]; then
+            sequence=0
+          fi
+
+          sequence=$((sequence + 1))
+          timestamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+          printf 'Sequence: %s\nTimestamp: %s\nUpdate: Automated daily repository update #%s\n' \
+            "$sequence" "$timestamp" "$sequence" > daily-update.txt
+
+      - name: Commit and push update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/workflows/daily-update.yml daily-update.txt
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "Daily update $(date -u '+%Y-%m-%d')"
+          git push
