@@ -40,3 +40,5 @@ GitHub Actions updates [daily-update.txt](daily-update.txt) once every day at 00
 1. Open **Daily repository update**.
 2. Select **Run workflow**.
 
+The workflow inspects the staged files and creates a file-specific commit summary. The sequenced update file produces messages such as `Update daily sequence to 1`.
+

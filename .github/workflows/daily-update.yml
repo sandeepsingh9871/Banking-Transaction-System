@@ -41,6 +41,36 @@ jobs:
             echo "No changes to commit"
             exit 0
           fi
+
+          changed_files=$(git diff --cached --name-only)
+          file_count=$(printf '%s\n' "$changed_files" | sed '/^$/d' | wc -l)
+          primary_file=$(printf '%s\n' "$changed_files" | sed '/^$/d' | head -n 1)
+
+          if [ "$primary_file" = "daily-update.txt" ]; then
+            sequence=$(sed -n 's/^Sequence: //p' daily-update.txt | head -n 1)
+            commit_message="Update daily sequence to $sequence"
+          elif [ "$primary_file" = ".github/workflows/daily-update.yml" ]; then
+            commit_message="Update daily GitHub Actions workflow"
+          elif [[ "$primary_file" == *.md ]]; then
+            commit_message="Update documentation in ${primary_file}"
+          elif [[ "$primary_file" == app/* ]]; then
+            commit_message="Update application logic in ${primary_file}"
+          elif [[ "$primary_file" == tests/* ]]; then
+            commit_message="Update tests for ${primary_file}"
+          elif [[ "$primary_file" == */ ]]; then
+            commit_message="Update ${primary_file}"
+          else
+            commit_message="Update ${primary_file}"
+          fi
+
+          if [ "$file_count" -gt 1 ]; then
+            additional_files=$((file_count - 1))
+            commit_message="$commit_message plus $additional_files additional file"
+            if [ "$additional_files" -ne 1 ]; then
+              commit_message="${commit_message}s"
+            fi
+          fi
+
           git diff --cached --stat
-          git commit -m "Daily update $(date -u '+%Y-%m-%d')"
+          git commit -m "$commit_message"
           git push
